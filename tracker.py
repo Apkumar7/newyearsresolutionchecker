@@ -23,9 +23,35 @@ def days_done(checkins, resolution):
 
 
 # -------- Level 2 --------
+def count_streak(checkins, resolution, today, use_freeze):
+    days = get_dates(checkins, resolution)
+    if len(days) == 0:
+        return (0,0)
+    today = date.fromisoformat(today)
+    day = min(days)
+    longest = 0
+    current = 0
+    frozen_months = set()
+
+    while day <= today:
+        if day in days:
+            current += 1
+        elif day != today:
+            month = (day.year, day.month)
+            if use_freeze and month not in frozen_months:
+                frozen_months.add(month)
+            else:
+                current = 0
+
+        longest = max(longest, current)
+        day += timedelta(days=1)
+
+    return (longest, current)
 # (longest, current) streak of days in a row. A missed day breaks it.
 def daily_streaks(checkins, resolution, today):
-    return None
+    return count_streak(checkins, resolution, today, False)
+def freeze_streaks(checkins, resolution, today):
+    return count_streak(checkins, resolution, today, True)
 
 
 # -------- Level 3 --------
