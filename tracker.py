@@ -59,9 +59,43 @@ def freeze_streaks(checkins, resolution, today):
 
 # -------- Level 4 --------
 # (longest, current) streak of weeks in a row that met the goal.
+def monday_of(day):
+    return day - timedelta(days= day.weekday())
 def weekly_streaks(checkins, resolution, per_week, today):
-    return None
+    days = get_dates(checkins, resolution)
+    if len(days) == 0:
+        return (0,0)
+    this_week = monday_of(date.fromisoformat(today))
+    week = monday_of(min(days))
+    longest = 0
+    current = 0
 
+    while week <= this_week:
+        count = 0
+        for i in range(7):
+            if week + timedelta(days = i) in days:
+                count += 1
+
+        if count >= per_week:
+            current += 1
+        elif week != this_week:
+            current = 0
+        longest = max(current, longest)
+        week += timedelta(weeks = 1)
+    return(longest, current)
+def parse_date(text):
+    for pattern in ("%Y-%m-%d", "%m/%d/%Y"):
+        try:
+            return datetime.strptime(text, pattern).date()
+        except ValueError:
+            pass
+    return None
+def remove_last(checkins, resolution):
+    for i in range(len(checkins) -1, -1, -1):
+        if checkins[i][1] == resolution:
+            checkins.pop(i)
+            return True
+        return False
 
 # -------- Level 5 --------
 # Turn the messy log into check ins. Returns (checkins, bad_lines).
