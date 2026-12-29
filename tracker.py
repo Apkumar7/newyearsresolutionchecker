@@ -5,15 +5,21 @@
 # My plan:
 #
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from data import CHECKINS, GOALS, RAW_LOG, TODAY
 
 
 # -------- Level 1 --------
+def get_dates(checkins, resolution):
+    days = set()
+    for day, name in checkins:
+        if name == resolution:
+            days.add(date.fromisoformat(day))
+    return days
 # How many different days have a check in for this resolution.
 def days_done(checkins, resolution):
-    return None
+    return len(get_dates(checkins, resolution))
 
 
 # -------- Level 2 --------
