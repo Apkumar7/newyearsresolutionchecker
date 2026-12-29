@@ -50,15 +50,12 @@ def count_streak(checkins, resolution, today, use_freeze):
 # (longest, current) streak of days in a row. A missed day breaks it.
 def daily_streaks(checkins, resolution, today):
     return count_streak(checkins, resolution, today, False)
-def freeze_streaks(checkins, resolution, today):
-    return count_streak(checkins, resolution, today, True)
 
 
 # -------- Level 3 --------
 # Same as Level 2, with one freeze per calendar month.
 def freeze_streaks(checkins, resolution, today):
-    return None
-
+    return count_streak(checkins, resolution, today, True)
 
 # -------- Level 4 --------
 # (longest, current) streak of weeks in a row that met the goal.
