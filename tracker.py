@@ -100,14 +100,53 @@ def remove_last(checkins, resolution):
 # -------- Level 5 --------
 # Turn the messy log into check ins. Returns (checkins, bad_lines).
 def clean_log(lines, goals, today):
-    return None
+    today = date.fromisoformat(today)
+    checkins = []
+    bad_lines = []
+
+    for number, line in enumerate(lines, start=1):
+        parts = line.lower().split(",")
+        if len(parts) != 2:
+            bad_lines.append(number)
+            continue
+
+        first = parts[0].strip()
+        name = parts[1].strip()
+
+        if name not in goals:
+            bad_lines.append(number)
+        elif first == "undo":
+            if not remove_last(checkins, name):
+                bad_lines.append(number)
+        else:
+            day = parse_date(first)
+            if day is None or day > today:
+                bad_lines.append(number)
+            else:
+                checkins.append((day.isoformat(), name))
+
+    return (checkins, bad_lines)
 
 
 # One row per resolution: (resolution, days, longest, current, unit).
 def report(lines, goals, today):
-    return None
+    checkins, bad_lines = clean_log(lines, goals, today)
+    rows = []
+
+    for name, goal in goals.items():
+        days = days_done(checkins, name)
+        if goal == "daily":
+            longest, current = freeze_streaks(checkins, name, today)
+            unit = "days"
+        else:
+            longest, current = weekly_streaks(checkins, name, goal, today)
+            unit = "weeks"
+        rows.append((name, days, longest, current, unit))
+    rows.sort(key=lambda row: (-row[1], row[0]))
+    return rows
 
 
 if __name__ == "__main__":
     # Try your functions here.
-    print(days_done(CHECKINS, "read"))
+     for name, days, longest, current, unit in report(RAW_LOG, GOALS, TODAY):
+        print(f"{name}: {days} days done, longest streak {longest} {unit}, current {current} {unit}")
